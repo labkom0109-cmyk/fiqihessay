@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Essay Fiqih: Thaharah & Shalat</title>
+    <!-- Tailwind CSS via CDN for modern UI -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white py-6 shadow-md text-center">
+        <h1 class="text-2xl md:text-3xl font-bold">Kuis Essay Pendek Fiqih Islam</h1>
+        <p class="text-sm md:text-base mt-1 text-indigo-100">Materi: Thaharah, Wudhu, Tayamum, Mandi Wajib, & Shalat</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto max-w-3xl p-4 my-6 flex-grow">
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white p-8 rounded-xl shadow-md text-center border border-slate-100">
+            <h2 class="text-xl font-bold text-slate-800 mb-4">Ujian Evaluasi Essay Pendek</h2>
+            <p class="text-slate-600 mb-6">Kuis ini terdiri dari 30 soal essay dengan jawaban berupa kata atau frasa pendek. Tuliskan jawaban Anda pada kolom yang disediakan!</p>
+            <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-lg shadow transition duration-200 cursor-pointer">
+                Mulai Kuis
+            </button>
+        </div>
+
+        <!-- Quiz Screen (Hidden initially) -->
+        <div id="quiz-screen" class="hidden bg-white p-6 md:p-8 rounded-xl shadow-md border border-slate-100">
+            <!-- Progress & Score -->
+            <div class="flex justify-between items-center mb-4 text-sm text-slate-500">
+                <span id="question-counter">Pertanyaan 1 dari 30</span>
+                <span id="score-counter" class="font-semibold text-indigo-600">Skor: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full mb-6 overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-500 h-2 transition-all duration-300" style="width: 3.33%"></div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-container">
+                <label for="user-answer" id="question-text" class="text-lg font-medium text-slate-800 block mb-4">Pertanyaan akan muncul di sini...</label>
+                <input type="text" id="user-answer" placeholder="Ketik jawaban pendek Anda di sini..." class="w-full p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 transition mb-4 text-slate-700" autocomplete="off">
+                <button id="check-btn" onclick="checkAnswer()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-lg shadow transition cursor-pointer">Cek Jawaban</button>
+            </div>
+
+            <!-- Feedback & Explanation Box (Hidden initially) -->
+            <div id="feedback-box" class="hidden mt-6 p-4 rounded-lg border">
+                <h4 id="feedback-title" class="font-bold mb-1"></h4>
+                <p class="text-sm text-slate-700"><strong>Jawaban yang benar:</strong> <span id="correct-answer-text"></span></p>
+                <p id="explanation-text" class="text-sm mt-2 text-slate-600 italic border-t border-slate-200 pt-2"></p>
+            </div>
+
+            <!-- Next Button -->
+            <div class="mt-6 flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden bg-slate-700 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+                    Pertanyaan Berikutnya
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen (Hidden initially) -->
+        <div id="result-screen" class="hidden bg-white p-8 rounded-xl shadow-md text-center border border-slate-100">
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Kuis Selesai!</h2>
+            <p class="text-slate-500">Nilai Akhir Anda:</p>
+            <div class="text-5xl font-extrabold text-indigo-600 my-6" id="final-score">0</div>
+            <p id="result-message" class="text-slate-600 mb-6 font-medium"></p>
+            <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-lg shadow transition cursor-pointer">
+                Ulangi Kuis
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 text-center py-4 text-xs">
+        &copy; 2026 Aplikasi Kuis Essay Fiqih. Aplikasi Statis untuk GitHub Pages.
+    </footer>
+
+    <!-- Quiz Logic Script -->
+    <script>
+        const questions = [
+            {
+                q: "Apakah arti Thaharah menurut bahasa?",
+                a: ["bersih", "suci", "bersih atau suci"],
+                displayA: "Bersih atau suci",
+                exp: "Secara bahasa thaharah artinya membersihkan diri dari kotoran atau menyucikan diri."
+            },
+            {
+                q: "Sebutkan alat utama (primer) yang digunakan untuk bersuci menurut syariat Islam!",
+                a: ["air"],
+                displayA: "Air",
+                exp: "Air mutlak/suci menyucikan adalah alat primer yang paling utama untuk thaharah."
+            },
+            {
+                q: "Apa nama macam najis yang ringan, seperti air kencing bayi laki-laki yang hanya minum ASI?",
+                a: ["mukhaffafah", "najis mukhaffafah"],
+                displayA: "Najis Mukhaffafah",
+                exp: "Mukhaffafah berarti ringan. Menyucikannya cukup dengan memercikkan air."
+            },
+            {
+                q: "Air yang suci zatnya namun tidak dapat digunakan untuk menyucikan benda lain disebut air thahir...",
+                a: ["ghairu mutahhir"],
+                displayA: "Ghairu Mutahhir",
+                exp: "Contoh air thahir ghairu mutahhir adalah air kelapa, air susu, kopi, atau air musta'mal."
+            },
+            {
+                q: "Berapa kalikah suatu benda harus dibasuh jika terkena najis mughalladhah (anjing/babi)?",
+                a: ["7", "7 kali", "tujuh", "tujuh kali"],
+                displayA: "7 kali (salah satunya dicampur tanah)",
+                exp: "Wajib dibasuh sebanyak 7 kali dan salah satunya dicampur dengan tanah yang suci."
+            },
+            {
+                q: "Apakah istilah untuk kegiatan membersihkan kubul atau dubur setelah buang air besar/kecil?",
+                a: ["istinja", "istinja'"],
+                displayA: "Istinja'",
+                exp: "Istinja' adalah membersihkan kotoran yang keluar dari dua jalan kemaluan."
+            },
+            {
+                q: "Ketika hendak masuk ke dalam kamar mandi untuk buang air, kita disunnahkan mendahulukan kaki...",
+                a: ["kiri"],
+                displayA: "Kaki Kiri",
+                exp: "Mendahulukan kaki kiri saat masuk tempat kotor (WC) dan kaki kanan saat keluar adalah adab islami."
+            },
+            {
+                q: "Sebutkan salah satu tempat yang dilarang keras untuk digunakan sebagai tempat buang air!",
+                a: ["jalan", "jalan umum", "tempat berteduh", "air tenang", "air mengalir", "lubang hewan"],
+                displayA: "Jalan umum / Tempat orang berteduh / Air tenang",
+                exp: "Buang hajat di tempat umum dilarang karena merugikan orang lain dan mendatangkan laknat."
+            },
+            {
+                q: "Keluar angin (kentut) atau air kencing menyebabkan seseorang berhadats...",
+                a: ["kecil"],
+                displayA: "Hadats Kecil",
+                exp: "Hadats kecil menggugurkan wudhu dan disucikan kembali dengan cara berwudhu."
+            },
+            {
+                q: "Sebutkan satu ibadah utama yang dilarang keras dilakukan oleh orang yang sedang berhadats kecil maupun besar!",
+                a: ["shalat", "sholat", "membaca alquran", "tawaf", "thawaf"],
+                displayA: "Shalat / Thawaf / Menyentuh Mushaf",
+                exp: "Ibadah-ibadah tersebut memerlukan kesucian badan dan pakaian dari hadats."
+            },
+            {
+                q: "Menggunakan air yang suci lagi menyucikan dalam wudhu termasuk ke dalam ... wudhu.",
+                a: ["syarat", "syarat sah"],
+                displayA: "Syarat Sah Wudhu",
+                exp: "Air mutlak merupakan syarat sah yang harus terpenuhi sebelum memulai wudhu."
+            },
+            {
+                q: "Membasuh muka dalam urutan berwudhu berstatus sebagai ... wudhu.",
+                a: ["rukun", "fardhu"],
+                displayA: "Rukun / Fardhu Wudhu",
+                exp: "Membasuh wajah adalah rukun wudhu yang wajib dikerjakan dan dibarengi dengan niat."
+            },
+            {
+                q: "Apakah hukum membasuh kedua telinga saat melaksanakan wudhu?",
+                a: ["sunnah", "sunnat"],
+                displayA: "Sunnah",
+                exp: "Membasuh telinga luar dan dalam adalah bagian dari kesempurnaan (sunnah) wudhu."
+            },
+            {
+                q: "Apakah hukum wudhu seseorang jika ia tertidur lelap dalam posisi terlentang?",
+                a: ["batal"],
+                displayA: "Batal",
+                exp: "Tidur dengan posisi pantat tidak menetap di bumi membatalkan wudhu."
+            },
+            {
+                q: "Bahan atau alat pengganti air yang digunakan untuk melakukan tayamum adalah...",
+                a: ["debu", "tanah", "debu suci", "tanah suci"],
+                displayA: "Debu / Tanah yang suci",
+                exp: "Tayamum menggunakan sarana debu murni yang bersih dari campuran najis."
+            },
+            {
+                q: "Sebutkan rukun tayamum setelah melakukan niat!",
+                a: ["mengusap wajah", "mengusap muka"],
+                displayA: "Mengusap Wajah",
+                exp: "Urutan rukun tayamum setelah niat adalah mengusap wajah, baru kemudian mengusap tangan."
+            },
+            {
+                q: "Sebutkan salah satu sebab utama seseorang diperbolehkan melakukan tayamum!",
+                a: ["tidak ada air", "sakit", "musafir tidak ada air", "suhu dingin ekstrem"],
+                displayA: "Tidak ada air / Sakit yang menghalangi penggunaan air",
+                exp: "Ketiadaan air atau adanya halangan medis (sakit) merupakan udzur sah tayamum."
+            },
+            {
+                q: "Jika seseorang bertayamum karena tidak ada air, lalu di tengah shalat ia melihat air mengalir, apa status tayamumnya?",
+                a: ["batal"],
+                displayA: "Batal",
+                exp: "Menemukan air sebelum atau saat shalat (bagi yang tidak shalat di atas kendaraan) membatalkan tayamum."
+            },
+            {
+                q: "Selesainya masa haid atau nifas bagi seorang wanita merupakan sebab ia harus melakukan...",
+                a: ["mandi besar", "mandi wajib", "mandi junub"],
+                displayA: "Mandi Besar / Mandi Wajib",
+                exp: "Haid dan nifas adalah penyebab hadats besar bagi wanita yang menyucikannya wajib dengan mandi."
+            },
+            {
+                q: "Membasahi dan meratakan air ke seluruh permukaan kulit tubuh dan rambut adalah ... mandi besar.",
+                a: ["rukun", "fardhu"],
+                displayA: "Rukun Mandi Besar",
+                exp: "Dua rukun mandi besar adalah niat dan meratakan air ke seluruh tubuh."
+            },
+            {
+                q: "Apakah hukum mandi yang dilakukan seseorang sebelum ia berangkat melaksanakan shalat Jum'at?",
+                a: ["sunnah", "sunnat"],
+                displayA: "Sunnah (Sunnah Muakkad)",
+                exp: "Mandi Jum'at sangat dianjurkan (sunnah) bagi setiap orang yang ingin menghadiri shalat Jum'at."
+            },
+            {
+                q: "Surah Al-Baqarah ayat 43 memerintahkan umat Islam untuk mendirikan shalat dan menunaikan...",
+                a: ["zakat"],
+                displayA: "Zakat",
+                exp: "Ayat tersebut berbunyi: 'Wa aqīmuṣ-ṣalāta wa ātuz-zakāh' (Dan dirikanlah shalat dan tunaikanlah zakat)."
+            },
+            {
+                q: "Berakal sehat, beragama Islam, dan sudah baligh merupakan bagian dari ... wajib shalat.",
+                a: ["syarat", "syarat wajib"],
+                displayA: "Syarat Wajib Shalat",
+                exp: "Syarat wajib adalah kondisi yang membuat seseorang wajib dibebani pahala/dosa shalat."
+            },
+            {
+                q: "Mengetahui masuknya waktu shalat merupakan bagian dari ... sah shalat.",
+                a: ["syarat", "syarat sah"],
+                displayA: "Syarat Sah Shalat",
+                exp: "Shalat tidak sah jika dikerjakan sebelum masuk waktunya secara meyakinkan."
+            },
+            {
+                q: "Membaca Surah Al-Fatihah di dalam shalat termasuk ke dalam kelompok ... shalat.",
+                a: ["rukun"],
+                displayA: "Rukun Shalat (Rukun Qauli)",
+                exp: "Al-Fatihah wajib dibaca di setiap rakaat. Tanpa Al-Fatihah shalat dinilai tidak sah."
+            },
+            {
+                q: "Membaca doa qunut pada shalat Subuh menurut madzhab Syafi'i dikategorikan sebagai sunnah...",
+                a: ["ab'ad", "ab'adh", "sunnah ab'adh"],
+                displayA: "Sunnah Ab'adh",
+                exp: "Sunnah ab'adh jika lupa dikerjakan dianjurkan untuk diganti dengan sujud sahwi."
+            },
+            {
+                q: "Sujud dua kali yang dilakukan di akhir shalat sebelum salam karena ada rukun/sunnah yang terlupa disebut sujud...",
+                a: ["sahwi", "sujud sahwi"],
+                displayA: "Sujud Sahwi",
+                exp: "Sujud sahwi dilakukan untuk menambal kelalaian/keraguan jumlah rakaat di dalam shalat."
+            },
+            {
+                q: "Apakah hukum melakukan shalat berjamaah bagi kaum laki-laki pada shalat fardhu menurut jumhur ulama Syafi'iyah?",
+                a: ["fardhu kifayah", "sunnah muakkad"],
+                displayA: "Fardhu Kifayah / Sunnah Muakkad",
+                exp: "Mayoritas ulama Syafi'i menilai hukumnya fardhu kifayah bagi suatu kelompok masyarakat."
+            },
+            {
+                q: "Apakah sebutan bagi makmum yang terlambat datang dan tidak sempat membaca Al-Fatihah bersama gerakan berdiri awal imam?",
+                a: ["masbuq", "makmum masbuq"],
+                displayA: "Makmum Masbuq",
+                exp: "Makmum masbuq harus menambah rakaat yang kurang setelah imam melakukan salam."
+            },
+            {
+                q: "Meringkas jumlah rakaat shalat yang empat rakaat menjadi dua rakaat bagi seorang musafir disebut shalat...",
+                a: ["qashar", "qashor"],
+                displayA: "Shalat Qashar",
+                exp: "Qashar berarti meringkas. Hanya berlaku untuk shalat Zuhur, Ashar, dan Isya'."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-box').className = "hidden mt-6 p-4 rounded-lg border";
+            
+            const inputField = document.getElementById('user-answer');
+            inputField.value = '';
+            inputField.disabled = false;
+            document.getElementById('check-btn').classList.remove('hidden');
+            
+            const qData = questions[currentQuestionIndex];
+            
+            // Update UI Counters
+            document.getElementById('question-counter').innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${questions.length}`;
+            document.getElementById('score-counter').innerText = `Skor: ${Math.round(score)}`;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Set text
+            document.getElementById('question-text').innerText = qData.q;
+            inputField.focus();
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('user-answer').value.trim().toLowerCase();
+            if (userAnswer === "") {
+                alert("Harap ketik jawaban Anda terlebih dahulu!");
+                return;
+            }
+
+            const qData = questions[currentQuestionIndex];
+            const inputField = document.getElementById('user-answer');
+            inputField.disabled = true;
+            document.getElementById('check-btn').classList.add('hidden');
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            
+            // Validate user answer against the allowed array answers
+            const isCorrect = qData.a.some(ans => userAnswer.replace(/['’]/g, "") === ans.replace(/['’]/g, ""));
+
+            if (isCorrect) {
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                fbTitle.innerText = "✓ Jawaban Benar!";
+                score += (100 / questions.length); // Dynamic scaling to max score 100
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                fbTitle.innerText = "✗ Jawaban Kurang Tepat";
+            }
+
+            document.getElementById('correct-answer-text').innerText = qData.displayA;
+            document.getElementById('explanation-text').innerText = qData.exp;
+            fbBox.classList.remove('hidden');
+            
+            // Update score
+            document.getElementById('score-counter').innerText = `Skor: ${Math.round(score)}`;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const finalScore = Math.round(score);
+            document.getElementById('final-score').innerText = finalScore;
+
+            let msg = "";
+            if (finalScore >= 85) msg = "Luar biasa! Kemampuan pemahaman tulisan Fiqih Anda sangat mendalam.";
+            else if (finalScore >= 65) msg = "Bagus! Anda memahami konsep dasar dengan baik, tingkatkan ketelitian penulisan.";
+            else msg = "Jangan berkecil hati. Mari baca kembali materi thaharah & shalat lalu coba lagi!";
+
+            document.getElementById('result-message').innerText = msg;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // Allow pressing Enter to submit answer
+        document.getElementById('user-answer').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !document.getElementById('check-btn').classList.contains('hidden')) {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
